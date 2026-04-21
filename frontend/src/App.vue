@@ -74,13 +74,13 @@
     >
       <el-form
         :model="formSettings"
-        label-width="100px"
+        label-width="120px"
         class="settings-form"
       >
         <el-form-item label="供应商" class="form-item">
           <el-select
             v-model="formSettings.provider"
-            placeholder="请选择供应商"
+            placeholder="请选择模型供应商"
             style="width: 100%"
             @change="handleProviderChange"
           >
@@ -94,15 +94,9 @@
         <el-form-item label="API 链接" class="form-item">
           <el-input
             v-model="formSettings.apiBase"
-            placeholder="请输入 API 链接，支持多种格式"
+            placeholder="例如：https://api.openai.com 或 https://api.openai.com/v1"
             :disabled="formSettings.provider === 'openai'"
           />
-          <div style="margin-top: 8px; color: #909399; font-size: 13px;">
-            <div>💡 支持以下格式：</div>
-            <div>• 基础链接：https://api.openai.com</div>
-            <div>• 带v1路径：https://api.openai.com/v1</div>
-            <div>• 完整路径：https://api.openai.com/v1/chat/completions</div>
-          </div>
         </el-form-item>
         
         <el-form-item label="API 密钥" class="form-item">
@@ -114,10 +108,10 @@
           />
         </el-form-item>
         
-        <el-form-item label="模型" class="form-item">
+        <el-form-item label="模型名称" class="form-item">
           <el-select
             v-model="formSettings.model"
-            placeholder="请选择或输入模型"
+            placeholder="请选择或输入模型名称，如：gpt-3.5-turbo"
             style="width: 100%"
             allow-create
             filterable
