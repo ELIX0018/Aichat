@@ -29,16 +29,19 @@
         <div class="message-avatar">
           {{ message.role === 'user' ? '👤' : '🤖' }}
         </div>
-        <div class="message-content" v-html="formatMessage(message.content)"></div>
-      </div>
-      
-      <div v-if="isTyping" class="message assistant">
-        <div class="message-avatar">🤖</div>
-        <div class="typing-indicator">
+        <div 
+          v-if="message.role === 'assistant' && !message.content" 
+          class="typing-indicator"
+        >
           <span></span>
           <span></span>
           <span></span>
         </div>
+        <div 
+          v-else 
+          class="message-content" 
+          v-html="formatMessage(message.content)"
+        ></div>
       </div>
     </div>
     
@@ -65,7 +68,7 @@
     <el-dialog
       v-model="showSettings"
       title="设置"
-      width="500px"
+      width="700px"
       class="settings-dialog"
       :close-on-click-modal="false"
     >
