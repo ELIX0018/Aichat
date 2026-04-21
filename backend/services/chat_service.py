@@ -1,8 +1,26 @@
 import httpx
+import json
 from typing import Dict, Any, AsyncGenerator
 from utils.crypto import decrypt
 
 class ChatService:
+    @staticmethod
+    def build_api_url(api_base: str) -> str:
+        api_base = api_base.rstrip('/')
+        
+        if api_base.endswith('/chat/completions'):
+            return api_base
+        
+        if api_base.endswith('/v1'):
+            return f"{api_base}/chat/completions"
+        
+        if '/v1/' in api_base:
+            if api_base.endswith('/chat'):
+                return f"{api_base}/completions"
+            return api_base
+        
+        return f"{api_base}/v1/chat/completions"
+    
     @staticmethod
     async def chat_completion(encrypted_data: str) -> AsyncGenerator[Dict[str, Any], None]:
         try:
@@ -21,7 +39,7 @@ class ChatService:
                 yield {"error": "API链接未提供"}
                 return
             
-            url = f"{api_base}/v1/chat/completions"
+            url = ChatService.build_api_url(api_base)
             headers = {
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json"
@@ -48,13 +66,15 @@ class ChatService:
                                     yield {"done": True}
                                     break
                                 try:
-                                    chunk = eval(data_str)
+                                    chunk = json.loads(data_str)
                                     if "choices" in chunk and len(chunk["choices"]) > 0:
                                         delta = chunk["choices"][0].get("delta", {})
                                         content = delta.get("content", "")
                                         if content:
                                             yield {"content": content}
-                                except:
+                                except json.JSONDecodeError:
+                                    continue
+                                except Exception:
                                     continue
                 else:
                     response = await client.post(url, headers=headers, json=payload)

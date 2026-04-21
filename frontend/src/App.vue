@@ -91,9 +91,15 @@
         <el-form-item label="API 链接" class="form-item">
           <el-input
             v-model="formSettings.apiBase"
-            placeholder="请输入 API 基础链接，例如：https://api.openai.com"
+            placeholder="请输入 API 链接，支持多种格式"
             :disabled="formSettings.provider === 'openai'"
           />
+          <div style="margin-top: 8px; color: #909399; font-size: 13px;">
+            <div>💡 支持以下格式：</div>
+            <div>• 基础链接：https://api.openai.com</div>
+            <div>• 带v1路径：https://api.openai.com/v1</div>
+            <div>• 完整路径：https://api.openai.com/v1/chat/completions</div>
+          </div>
         </el-form-item>
         
         <el-form-item label="API 密钥" class="form-item">
@@ -264,7 +270,15 @@ const handleSend = async () => {
           try {
             const data = JSON.parse(line.slice(6))
             if (data.error) {
-              throw new Error(data.error)
+              let errorMessage = data.error
+              if (data.error.includes('404')) {
+                errorMessage = 'API链接无效 (404)。请检查：\n1. API链接是否正确\n2. 模型名称是否正确\n3. 供应商是否支持该端点'
+              } else if (data.error.includes('401')) {
+                errorMessage = 'API密钥无效或已过期 (401)'
+              } else if (data.error.includes('429')) {
+                errorMessage = '请求过于频繁，请稍后再试 (429)'
+              }
+              throw new Error(errorMessage)
             }
             if (data.content) {
               fullContent += data.content
@@ -280,6 +294,9 @@ const handleSend = async () => {
           } catch (e) {
             if (e.message.includes('[DONE]')) {
               continue
+            }
+            if (e.message.includes('API')) {
+              throw e
             }
             console.error('解析消息失败:', e)
           }
